@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>⚽ 足球论坛 - 登录</title>
+    <style>
+        :root {
+            --color-primary: #d6483b;
+            --color-primary-hover: #b83c30;
+            --color-primary-light: rgba(214, 72, 59, 0.1);
+            --color-error: #dc3545;
+            --color-success: #28a745;
+            --color-border: #e9ecef;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #fef7f5 0%, #fff8f6 50%, #fff 100%);
+        }
+
+        .login-card {
+            background: #fff;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            max-width: 480px;
+            width: 100%;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #ffe8e5 0%, #fff0ee 100%);
+            padding: 32px 24px;
+            text-align: center;
+            border-bottom: 1px solid rgba(214, 72, 59, 0.1);
+        }
+
+        .login-header .logo-icon {
+            font-size: 36px;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+
+        .login-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .login-header p {
+            color: #555;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .login-body {
+            padding: 32px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            padding-right: 44px;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .input-wrapper input.is-invalid {
+            border-color: var(--color-error);
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+        }
+
+        .input-wrapper .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #999;
+        }
+
+        .input-wrapper input.has-icon {
+            padding-left: 44px;
+        }
+
+        .input-wrapper .toggle-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .input-wrapper .toggle-icon:hover {
+            color: var(--color-primary);
+        }
+
+        .error-message {
+            font-size: 13px;
+            color: var(--color-error);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-message svg {
+            margin-right: 4px;
+            font-size: 12px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            color: #fff;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(214, 72, 59, 0.3);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(214, 72, 59, 0.4);
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .remember-forgot {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .remember-forgot label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .remember-forgot input[type="checkbox"] {
+            margin-right: 8px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .remember-forgot a {
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .remember-forgot a:hover {
+            text-decoration: underline;
+            color: var(--color-primary-hover);
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .register-link p {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
+
+        .register-link a {
+            color: var(--color-primary);
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+            color: var(--color-primary-hover);
+        }
+
+        .captcha-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .captcha-row .input-wrapper {
+            flex: 1;
+        }
+
+        .captcha-row .captcha-img {
+            width: 100px;
+            height: 46px;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .captcha-row .captcha-img:hover {
+            transform: scale(1.05);
+        }
+
+        .captcha-row .captcha-refresh {
+            color: var(--color-primary);
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .captcha-row .captcha-refresh:hover {
+            text-decoration: underline;
+            color: var(--color-primary-hover);
+        }
+
+        @media (max-width: 576px) {
+            .login-body {
+                padding: 20px 16px;
+            }
+
+            .login-header {
+                padding: 24px 16px;
+            }
+
+            .captcha-row {
+                flex-direction: column;
+            }
+
+            .captcha-row .input-wrapper {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h2><span class="logo-icon">⚽</span>球迷登录</h2>
+                <p>欢迎回到足球论坛，与全球球迷一起分享足球激情！</p>
+            </div>
+
+            <div class="login-body">
+                <form method="post" th:action="@{/login}" id="loginForm" novalidate>
+                    <div class="form-group">
+                        <label class="form-label" for="username">球迷账号</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="username" name="username" class="has-icon" 
+                                   th:value="${param.username}"
+                                   placeholder="请输入您的账号" aria-label="球迷账号" required>
+                        </div>
+                        <div id="username-error" class="error-message" th:if="${usernameMsg != null}" style="display: flex;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span th:text="${usernameMsg}">账号错误</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">登录密码</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="password" name="password" class="has-icon" 
+                                   placeholder="请输入您的密码" aria-label="登录密码" required>
+                            <span class="toggle-icon" onclick="togglePassword('password')" title="显示密码">👁️</span>
+                        </div>
+                        <div id="password-error" class="error-message" th:if="${passwordMsg != null}" style="display: flex;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span th:text="${passwordMsg}">密码错误</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="verifycode">验证码</label>
+                        <div class="captcha-row">
+                            <div class="input-wrapper">
+                                <span class="input-icon">🔢</span>
+                                <input type="text" id="verifycode" name="code" class="has-icon" 
+                                       placeholder="请输入验证码" aria-label="验证码" required>
+                            </div>
+                            <img th:src="@{/kaptcha}" id="kaptcha" class="captcha-img" alt="验证码"/>
+                            <a href="javascript:refresh_kaptcha();" class="captcha-refresh">刷新</a>
+                        </div>
+                        <div id="code-error" class="error-message" th:if="${codeMsg != null}" style="display: flex;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span th:text="${codeMsg}">验证码错误</span>
+                        </div>
+                    </div>
+
+                    <div class="remember-forgot">
+                        <label>
+                            <input type="checkbox" id="remember-me" name="rememberme" th:checked="${param.rememberme}">
+                            记住我
+                        </label>
+                        <a href="#" onclick="event.preventDefault()">忘记密码?</a>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span>⚽</span>
+                        <span>立即登录</span>
+                    </button>
+                </form>
+
+                <div class="register-link">
+                    <p>还没有账号？<a th:href="@{/register}">立即注册</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script>
+        function togglePassword(inputId) {
+            var input = document.getElementById(inputId);
+            var type = input.getAttribute('type');
+            if (type === 'password') {
+                input.setAttribute('type', 'text');
+            } else {
+                input.setAttribute('type', 'password');
+            }
+        }
+
+        function refresh_kaptcha() {
+            var path = '/kaptcha?p=' + Math.random();
+            document.getElementById('kaptcha').setAttribute('src', path);
+        }
+
+        function validateLoginForm() {
+            var username = document.getElementById('username').value;
+            var password = document.getElementById('password').value;
+            var verifycode = document.getElementById('verifycode').value;
+            var isValid = true;
+
+            if (!username.trim()) {
+                showError('username-error', '请输入账号');
+                isValid = false;
+            } else {
+                hideError('username-error');
+            }
+
+            if (!password.trim()) {
+                showError('password-error', '请输入密码');
+                isValid = false;
+            } else if (password.length < 6) {
+                showError('password-error', '密码长度不能小于6位');
+                isValid = false;
+            } else {
+                hideError('password-error');
+            }
+
+            if (!verifycode.trim()) {
+                showError('code-error', '请输入验证码');
+                isValid = false;
+            } else {
+                hideError('code-error');
+            }
+
+            if (isValid) {
+                var submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="loading-icon">⚽</span><span>登录中...</span>';
+            }
+
+            return isValid;
+        }
+
+        function showError(elementId, message) {
+            var element = document.getElementById(elementId);
+            if (element) {
+                element.querySelector('span').textContent = message;
+                element.style.display = 'flex';
+                element.previousElementSibling.classList.add('is-invalid');
+            }
+        }
+
+        function hideError(elementId) {
+            var element = document.getElementById(elementId);
+            if (element) {
+                element.style.display = 'none';
+                element.previousElementSibling.classList.remove('is-invalid');
+            }
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (validateLoginForm()) {
+                this.submit();
+            }
+        });
+    </script>
+</body>
+</html>

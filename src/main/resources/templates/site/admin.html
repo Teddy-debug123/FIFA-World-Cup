@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>⚽ 管理员后台</title>
+</head>
+<body>
+    <div class="nk-container admin-container">
+        <header th:replace="index::header"></header>
+
+        <div class="main admin-main">
+            <div class="container-fluid">
+                <div class="row">
+                    <aside class="admin-sidebar">
+                        <div class="admin-sidebar-header">
+                            <h3>⚽ 管理后台</h3>
+                        </div>
+                        <nav class="admin-nav">
+                            <a class="admin-nav-item active" onclick="switchTab('posts')">📝 帖子管理</a>
+                            <a class="admin-nav-item" onclick="switchTab('users')">👥 用户管理</a>
+                            <a class="admin-nav-item" onclick="switchTab('logs')">📋 操作日志</a>
+                            <a class="admin-nav-item" onclick="switchTab('stats')">📊 数据统计</a>
+                        </nav>
+                    </aside>
+
+                    <main class="admin-content">
+                        <div id="tab-posts" class="admin-tab-content active">
+                            <div class="admin-page-header">
+                                <h2>帖子管理</h2>
+                                <div class="admin-page-actions">
+                                    <input type="text" id="postSearch" placeholder="搜索帖子标题..." oninput="searchPosts()">
+                                    <button class="btn-primary" onclick="refreshPosts()">🔄 刷新</button>
+                                </div>
+                            </div>
+
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>标题</th>
+                                        <th>分类</th>
+                                        <th>作者</th>
+                                        <th>状态</th>
+                                        <th>置顶</th>
+                                        <th>审核</th>
+                                        <th>时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="postTableBody">
+                                    <tr th:each="item : ${posts}">
+                                        <td th:text="${item.post.id}">1</td>
+                                        <td><a th:href="@{/discuss/detail/{id}(id=${item.post.id})}" th:text="${item.post.title}">帖子标题</a></td>
+                                        <td>
+                                            <span th:if="${item.post.type == 0}" class="post-category post-category-match">赛事讨论</span>
+                                            <span th:if="${item.post.type == 1}" class="post-category post-category-star">球星</span>
+                                            <span th:if="${item.post.type == 2}" class="post-category post-category-tactic">战术分析</span>
+                                            <span th:if="${item.post.type == 3}" class="post-category post-category-team">球队专区</span>
+                                        </td>
+                                        <td th:text="${item.user.username}">用户名</td>
+                                        <td>
+                                            <span th:if="${item.post.isDelete == 0}" class="status-badge status-active">正常</span>
+                                            <span th:if="${item.post.isDelete == 1}" class="status-badge status-deleted">已删除</span>
+                                        </td>
+                                        <td>
+                                            <button class="admin-btn admin-btn-sm" onclick="toggleTop([[${item.post.id}]])" th:text="${item.post.isTop == 1 ? '取消置顶' : '置顶'}">置顶</button>
+                                        </td>
+                                        <td>
+                                            <span th:if="${item.post.auditStatus == 0}" class="status-badge status-pending">待审核</span>
+                                            <span th:if="${item.post.auditStatus == 1}" class="status-badge status-approved">通过</span>
+                                            <span th:if="${item.post.auditStatus == 2}" class="status-badge status-rejected">驳回</span>
+                                        </td>
+                                        <td th:text="${#dates.format(item.post.createTime,'yyyy-MM-dd')}">时间</td>
+                                        <td>
+                                            <button class="admin-btn admin-btn-sm admin-btn-edit" onclick="editPost([[${item.post.id}]])">编辑</button>
+                                            <button class="admin-btn admin-btn-sm admin-btn-delete" onclick="deletePost([[${item.post.id}]])">删除</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="tab-users" class="admin-tab-content">
+                            <div class="admin-page-header">
+                                <h2>用户管理</h2>
+                                <div class="admin-page-actions">
+                                    <input type="text" id="userSearch" placeholder="搜索用户名..." oninput="searchUsers()">
+                                </div>
+                            </div>
+
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>用户名</th>
+                                        <th>邮箱</th>
+                                        <th>角色</th>
+                                        <th>状态</th>
+                                        <th>注册时间</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="user : ${users}">
+                                        <td th:text="${user.id}">1</td>
+                                        <td th:text="${user.username}">用户名</td>
+                                        <td th:text="${user.email}">email</td>
+                                        <td>
+                                            <span th:if="${user.type == 1}" class="role-badge role-admin">管理员</span>
+                                            <span th:if="${user.type != 1}" class="role-badge role-user">普通用户</span>
+                                        </td>
+                                        <td>
+                                            <span th:if="${user.status == 1}" class="status-badge status-active">正常</span>
+                                            <span th:if="${user.status == 0}" class="status-badge status-banned">已封禁</span>
+                                        </td>
+                                        <td th:text="${#dates.format(user.createTime,'yyyy-MM-dd')}">时间</td>
+                                        <td>
+                                            <button class="admin-btn admin-btn-sm" th:onclick="${user.status == 1 ? 'banUser(' + user.id + ')' : 'unbanUser(' + user.id + ')'}" th:text="${user.status == 1 ? '封禁' : '解封'}">封禁</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div id="tab-logs" class="admin-tab-content">
+                            <div class="admin-page-header">
+                                <h2>操作日志</h2>
+                            </div>
+                            <div class="empty-state">
+                                <div class="empty-icon">📋</div>
+                                <p>操作日志功能开发中...</p>
+                            </div>
+                        </div>
+
+                        <div id="tab-stats" class="admin-tab-content">
+                            <div class="admin-page-header">
+                                <h2>数据统计</h2>
+                            </div>
+                            <div class="stats-grid">
+                                <div class="stats-card">
+                                    <div class="stats-value">128</div>
+                                    <div class="stats-label">总帖子数</div>
+                                </div>
+                                <div class="stats-card">
+                                    <div class="stats-value">56</div>
+                                    <div class="stats-label">今日发帖</div>
+                                </div>
+                                <div class="stats-card">
+                                    <div class="stats-value">892</div>
+                                    <div class="stats-label">总用户数</div>
+                                </div>
+                                <div class="stats-card">
+                                    <div class="stats-value">156</div>
+                                    <div class="stats-label">活跃用户</div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="index::footer"></footer>
+    </div>
+
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script>
+        function switchTab(tabName) {
+            document.querySelectorAll('.admin-nav-item').forEach(function(item) {
+                item.classList.remove('active');
+            });
+            document.querySelectorAll('.admin-tab-content').forEach(function(content) {
+                content.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+
+        function refreshPosts() {
+            window.location.reload();
+        }
+
+        function searchPosts() {
+            var keyword = document.getElementById('postSearch').value.toLowerCase();
+            var rows = document.querySelectorAll('#postTableBody tr');
+            rows.forEach(function(row) {
+                var title = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                if (title.includes(keyword)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function searchUsers() {
+            var keyword = document.getElementById('userSearch').value.toLowerCase();
+            var rows = document.querySelectorAll('#tab-users tbody tr');
+            rows.forEach(function(row) {
+                var name = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+                if (name.includes(keyword)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        function toggleTop(postId) {
+            $.ajax({
+                url: '/bbs/discuss/admin/top/' + postId,
+                type: 'POST',
+                data: { isTop: 1 },
+                success: function(response) {
+                    if (response.success) {
+                        showToast(response.message, 'success');
+                        setTimeout(refreshPosts, 500);
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                }
+            });
+        }
+
+        function editPost(postId) {
+            showToast('编辑功能开发中...', 'success');
+        }
+
+        function deletePost(postId) {
+            if (!confirm('确定要删除该帖子吗？删除后可恢复。')) {
+                return;
+            }
+            $.ajax({
+                url: '/bbs/discuss/admin/remove/' + postId,
+                type: 'POST',
+                success: function(response) {
+                    if (response.success) {
+                        showToast(response.message, 'success');
+                        setTimeout(refreshPosts, 500);
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                }
+            });
+        }
+
+        function banUser(userId) {
+            if (!confirm('确定要封禁该用户吗？')) {
+                return;
+            }
+            showToast('封禁功能开发中...', 'success');
+        }
+
+        function unbanUser(userId) {
+            showToast('解封功能开发中...', 'success');
+        }
+
+        function showToast(message, type) {
+            var toast = document.createElement('div');
+            toast.className = 'toast toast-' + type;
+            toast.textContent = message;
+            document.body.appendChild(toast);
+            setTimeout(function() {
+                toast.remove();
+            }, 3000);
+        }

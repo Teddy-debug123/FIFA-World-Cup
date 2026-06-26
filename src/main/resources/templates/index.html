@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>⚽ 足球论坛</title>
+</head>
+<body>
+    <div class="nk-container">
+        <header th:fragment="header">
+            <div class="container">
+                <nav class="navbar navbar-expand-lg">
+                    <a class="navbar-brand" th:href="@{/index}">
+                        <span class="brand-icon">⚽</span>
+                        <span class="brand-text">足球论坛</span>
+                    </a>
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarSupportedContent">
+                        <span class="navbar-toggler-icon text-dark"></span>
+                    </button>
+                    <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                        <ul class="navbar-nav mr-auto">
+                            <li class="nav-item active"><a class="nav-link" th:href="@{/index}">首页</a></li>
+                            <li class="nav-item"><a class="nav-link" th:href="@{/match}">赛事讨论</a></li>
+                            <li class="nav-item"><a class="nav-link" th:href="@{/star}">球星风采</a></li>
+                            <li class="nav-item"><a class="nav-link" th:href="@{/tactics}">战术分析</a></li>
+                            <li class="nav-item"><a class="nav-link" th:href="@{/team}">球队专区</a></li>
+                        </ul>
+                        <form class="form-inline my-2 my-lg-0 search-form" th:action="@{/search}" id="searchForm">
+                            <div class="search-input-wrapper">
+                                <input class="search-input" type="search" name="keyword" placeholder="搜索球队、球星..." id="searchInput">
+                                <span class="search-icon">🔍</span>
+                            </div>
+                            <button class="search-btn" type="submit" onclick="handleSearch()">搜索</button>
+                        </form>
+                        <ul class="navbar-nav ml-auto">
+                            <li th:if="${loginUser == null}" class="nav-item">
+                                <a class="nav-link login-btn" th:href="@{/login}">登录</a>
+                            </li>
+                            <li th:if="${loginUser == null}" class="nav-item">
+                                <a class="nav-link register-btn" th:href="@{/register}">注册</a>
+                            </li>
+                            <li th:if="${loginUser != null}" class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown">
+                                    <img data-type="avatar-male" th:src="${loginUser.headerUrl != null && loginUser.headerUrl != '' ? loginUser.headerUrl : 'https://img.icons8.com/color/96/user-male-circle.png'}" 
+                                         class="rounded-circle" style="width:32px;height:32px;"
+                                         data-avatar="true" th:data-username="${loginUser.username}">
+                                    <span th:text="${loginUser.username}">用户</span>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-right">
+                                    <a class="dropdown-item" th:href="@{/user/profile}">👤 个人主页</a>
+                                    <a class="dropdown-item" th:href="@{/user/posts}">📝 我的帖子</a>
+                                    <a class="dropdown-item" th:href="@{/user/settings}">⚙️ 设置</a>
+                                    <div class="dropdown-divider"></div>
+                                    <a class="dropdown-item" th:href="@{/logout}">🚪 退出登录</a>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </nav>
+            </div>
+        </header>
+
+        <div class="main">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="section-title">📢 最新帖子</div>
+                        <ul>
+                            <li class="post-card" th:each="item : ${discussPosts}" th:onclick="|goToPost(${item.post.id})|">
+                                <div class="post-card-header">
+                                    <img data-type="avatar-male" th:src="${item.user != null && item.user.headerUrl != null && item.user.headerUrl != '' ? item.user.headerUrl : 'https://img.icons8.com/color/96/soccer-ball.png'}" 
+                                         class="post-card-avatar"
+                                         data-avatar="true" th:data-username="${item.user != null ? item.user.username : '匿名'}">
+                                    <div class="post-card-main">
+                                        <div class="post-card-top">
+                                            <span th:if="${item.post.type == 0}" class="post-category post-category-match">赛事讨论</span>
+                                            <span th:if="${item.post.type == 1}" class="post-category post-category-star">球星</span>
+                                            <span th:if="${item.post.type == 2}" class="post-category post-category-tactic">战术分析</span>
+                                            <span th:if="${item.post.type == 3}" class="post-category post-category-team">球队专区</span>
+                                            <span th:if="${item.post.type != 0 && item.post.type != 1 && item.post.type != 2 && item.post.type != 3}" class="post-category post-category-tech">技术分享</span>
+                                            <a class="post-title" th:href="@{/discuss/detail/{id}(id=${item.post.id})}" th:utext="${item.post.title != null ? item.post.title : '无标题'}">帖子标题</a>
+                                        </div>
+                                        <p class="post-card-excerpt" th:utext="${item.post.content != null && item.post.content.length() > 120 ? item.post.content.substring(0, 120) + '...' : (item.post.content != null ? item.post.content : '')}">内容预览</p>
+                                        <div class="post-card-footer">
+                                            <div>
+                                                <span class="post-card-author" th:utext="${item.user != null ? item.user.username : '匿名'}">用户名</span>
+                                                <span class="post-card-time">发布于 </span>
+                                                <span class="post-card-time" th:text="${item.post.createTime != null ? #dates.format(item.post.createTime,'yyyy-MM-dd HH:mm') : ''}">时间</span>
+                                            </div>
+                                            <div class="post-card-meta">
+                                                <span class="post-card-meta-item like-btn" th:onclick="|toggleLike(this, ${item.post.id})|">
+                                                    <i>👍</i>
+                                                    <span class="meta-count" th:text="${item.likeCount != null ? item.likeCount : 0}">0</span>
+                                                </span>
+                                                <span class="post-card-meta-item" th:onclick="|goToPost(${item.post.id})|">
+                                                    <i>💬</i>
+                                                    <span class="meta-count" th:text="${item.post.commentCount != null ? item.post.commentCount : 0}">0</span>
+                                                </span>
+                                                <div th:if="${isAdmin}" class="post-card-admin-actions">
+                                                    <button class="admin-action-btn edit-btn" th:onclick="|editPost(${item.post.id})|">✏️</button>
+                                                    <button class="admin-action-btn delete-btn" th:onclick="|deletePost(${item.post.id})|">🗑️</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+
+                        <nav th:fragment="pagination">
+                            <ul class="pagination">
+                                <li class="page-item">
+                                    <a class="page-link" th:href="@{${page.path}(current=1)}">首页</a>
+                                </li>
+                                <li th:class="${page.current == 1} ? 'page-item disabled' : 'page-item'">
+                                    <a class="page-link" th:href="@{${page.path}(current=${page.current - 1})}">上一页</a>
+                                </li>
+                                <li th:each="i : ${#numbers.sequence(page.from, page.to)}" 
+                                    th:class="${i == page.current} ? 'page-item active' : 'page-item'">
+                                    <a class="page-link" th:href="@{${page.path}(current=${i})}" th:text="${i}">1</a>
+                                </li>
+                                <li th:class="${page.current == page.total} ? 'page-item disabled' : 'page-item'">
+                                    <a class="page-link" th:href="@{${page.path}(current=${page.current + 1})}">下一页</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" th:href="@{${page.path}(current=${page.total})}">末页</a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="sidebar-box hot-posts-box">
+                            <h5 class="sidebar-title">
+                                <span class="sidebar-title-icon">🔥</span>
+                                热门帖子
+                            </h5>
+                            <ul class="hot-posts">
+                                <li th:each="item : ${hotPosts}" class="hot-post-item">
+                                    <a class="hot-post-link" th:href="@{/discuss/detail/{id}(id=${item.post.id})}" th:onclick="|goToPost(${item.post.id})|"></a>
+                                        <img class="hot-post-thumb" 
+                                             th:data-type="${item.post.type}" 
+                                             th:src="${item.user.headerUrl}" 
+                                             alt="" 
+                                             onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                        <div class="hot-post-content">
+                                            <span class="hot-post-title" th:text="${item.post.title}">帖子标题</span>
+                                            <span th:if="${item.post.isTop == 1}" class="hot-tag">热</span>
+                                        </div>
+                                    </a>
+                                    <div class="hot-post-meta" th:text="${item.likeCount} + ' 点赞 · ' + ${item.post.commentCount} + ' 评论'">点赞 · 评论</div>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="sidebar-box quick-post-box">
+                            <h5 class="sidebar-title">
+                                <span class="sidebar-title-icon">✏️</span>
+                                快速发帖
+                            </h5>
+                            <form class="quick-post-form" id="quickPostForm">
+                                <input type="text" name="title" placeholder="标题..." class="quick-post-input" id="postTitle" oninput="checkPostForm()">
+                                <textarea name="content" placeholder="分享你的足球观点..." rows="3" class="quick-post-textarea" id="postContent" oninput="checkPostForm()"></textarea>
+                                <div class="quick-post-actions">
+                                    <div>
+                                        <button type="button" class="quick-post-btn quick-post-btn-outline" onclick="clearPostForm()">清空</button>
+                                        <button type="button" class="quick-post-btn quick-post-btn-outline" onclick="previewPost()">预览</button>
+                                    </div>
+                                    <button type="button" class="quick-post-btn quick-post-btn-primary" id="publishBtn" onclick="submitPost()" disabled>
+                                        ⚽ 发布帖子
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="sidebar-box ranking-box">
+                            <h5 class="sidebar-title">
+                                <span class="sidebar-title-icon">🏅</span>
+                                积分榜
+                            </h5>
+                            <ul class="ranking-list">
+                                <li class="ranking-item" onclick="goToTeam('argentina')">
+                                    <span class="ranking-rank gold">1</span>
+                                    <span class="ranking-team"><img class="ranking-flag-img" data-type="flag" data-key="AR" src="https://img.icons8.com/color/96/argentina.png" alt="阿根廷" onerror="window.ImageFallback &amp; window.ImageFallback.repair(this)">阿根廷</span>
+                                    <span class="ranking-score">1838</span>
+                                </li>
+                                <li class="ranking-item" onclick="goToTeam('france')">
+                                    <span class="ranking-rank silver">2</span>
+                                    <span class="ranking-team"><img class="ranking-flag-img" data-type="flag" data-key="FR" src="https://img.icons8.com/color/96/france.png" alt="法国" onerror="window.ImageFallback &amp; window.ImageFallback.repair(this)">法国</span>
+                                    <span class="ranking-score">1823</span>
+                                </li>
+                                <li class="ranking-item" onclick="goToTeam('brazil')">
+                                    <span class="ranking-rank bronze">3</span>
+                                    <span class="ranking-team"><img class="ranking-flag-img" data-type="flag" data-key="BR" src="https://img.icons8.com/color/96/brazil.png" alt="巴西" onerror="window.ImageFallback &amp; window.ImageFallback.repair(this)">巴西</span>
+                                    <span class="ranking-score">1784</span>
+                                </li>
+                                <li class="ranking-item" onclick="goToTeam('spain')">
+                                    <span class="ranking-rank normal">4</span>
+                                    <span class="ranking-team"><img class="ranking-flag-img" data-type="flag" data-key="ES" src="https://img.icons8.com/color/96/spain.png" alt="西班牙" onerror="window.ImageFallback &amp; window.ImageFallback.repair(this)">西班牙</span>
+                                    <span class="ranking-score">1765</span>
+                                </li>
+                                <li class="ranking-item" onclick="goToTeam('germany')">
+                                    <span class="ranking-rank normal">5</span>
+                                    <span class="ranking-team"><img class="ranking-flag-img" data-type="flag" data-key="DE" src="https://img.icons8.com/color/96/germany.png" alt="德国" onerror="window.ImageFallback &amp; window.ImageFallback.repair(this)">德国</span>
+                                    <span class="ranking-score">1758</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:fragment="footer">
+            <div class="container">
+                <p>© 2024 足球论坛 - 热爱足球，享受生活</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script th:src="@{/js/index.js}"></script>
+    <script>
+        function navigateTo(url) {
+            window.location.href = url;
+        }
+
+        function goToPost(postId) {
+            window.location.href = '/bbs/discuss/detail/' + postId;
+        }
+
+        function goToTeam(teamName) {
+            window.location.href = '/bbs/team?name=' + teamName;
+        }
+
+        function handleSearch() {
+            var keyword = document.getElementById('searchInput').value;
+            if (!keyword.trim()) {
+                showToast('请输入搜索关键词！', 'error');
+                event.preventDefault();
+            }
+        }
+
+        function clearPostForm() {
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            checkPostForm();
+        }
+
+        function previewPost() {
+            var title = document.getElementById('postTitle').value;
+            var content = document.getElementById('postContent').value;
+            if (!title.trim() && !content.trim()) {
+                showToast('请先输入内容！', 'error');
+                return;
+            }
+            showToast('预览功能开发中...', 'success');
+        }
+
+        function checkPostForm() {
+            var title = document.getElementById('postTitle').value;
+            var content = document.getElementById('postContent').value;
+            var btn = document.getElementById('publishBtn');
+            if (title.trim() && content.trim()) {
+                btn.disabled = false;
+            } else {
+                btn.disabled = true;
+            }
+        }
+
+        function submitPost() {
+            var title = document.getElementById('postTitle').value;
+            var content = document.getElementById('postContent').value;
+            var btn = document.getElementById('publishBtn');
+
+            if (!title.trim()) {
+                showToast('请输入帖子标题！', 'error');
+                return;
+            }
+            if (title.length > 100) {
+                showToast('标题不能超过100个字符！', 'error');
+                return;
+            }
+            if (!content.trim()) {
+                showToast('请输入帖子内容！', 'error');
+                return;
+            }
+            if (content.length > 5000) {
+                showToast('内容不能超过5000个字符！', 'error');
+                return;
+            }
+
+            btn.classList.add('loading');
+            btn.disabled = true;
+
+            $.ajax({
+                url: '/bbs/discuss/add',
+                type: 'POST',
+                data: {
+                    title: title,
+                    content: content,
+                    type: 0
+                },
+                success: function(response) {
+                    if (response.success) {
+                        showToast(response.message, 'success');
+                        document.getElementById('postTitle').value = '';
+                        document.getElementById('postContent').value = '';
+                        checkPostForm();
+                        setTimeout(function() {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        showToast(response.message, 'error');
+                    }
+                },
+                error: function() {
+                    showToast('发帖失败，请稍后重试！', 'error');
+                },
+                complete: function() {
+                    btn.classList.remove('loading');
+                }
+            });
+        }
+
+        function toggleLike(element, postId) {
+            var isLiked = element.classList.contains('liked');
+            var countSpan = element.querySelector('.meta-count');
+            var count = parseInt(countSpan.textContent);
+            
+            element.classList.toggle('liked');
+            
+            if (element.classList.contains('liked')) {
+                count++;
+            } else {
+                count--;
+            }
+            countSpan.textContent = count;
+            
+            fetch('/bbs/discuss/like', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'postId=' + postId + '&like=' + element.classList.contains('liked')
+            }).then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    countSpan.textContent = data.newCount;
+                }
+            }).catch(err => {
+                console.error('点赞失败:', err);
+                element.classList.toggle('liked');
+                countSpan.textContent = element.classList.contains('liked') ? count - 1 : count + 1;
+            });
+        }
+
+        function showToast(message, type) {
+            var toast = document.createElement('div');
+            toast.className = 'toast toast-' + (type || 'success');
+            toast.innerHTML = '<span class="toast-icon">' + (type === 'error' ? '❌' : '✅') + '</span><span class="toast-text">' + message + '</span>';
+            document.body.appendChild(toast);
+            
+            setTimeout(function() {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100px)';
+                setTimeout(function() {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        function editPost(postId) {
+            var title = prompt('请输入新标题:');
+            if (title === null) return;
+            var content = prompt('请输入新内容:');
+            if (content === null) return;
+            fetch('/bbs/discuss/edit/self/' + postId, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'title='+encodeURIComponent(title)+'&content='+encodeURIComponent(content)}).then(r=>r.json()).then(d=>{if(d.success){showToast('编辑成功!','success');location.reload();}else{showToast(d.message,'error');}}).catch(()=>showToast('编辑失败','error'));
+        }
+        function deletePost(postId) {
+            if(!confirm('确定删除?'))return;
+            fetch('/bbs/discuss/del/self/'+postId,{method:'POST'}).then(r=>r.json()).then(d=>{if(d.success){showToast('删除成功!','success');location.reload();}else{showToast(d.message,'error');}}).catch(()=>showToast('删除失败','error'));
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkPostForm();
+        });
+    </script>
+</body>

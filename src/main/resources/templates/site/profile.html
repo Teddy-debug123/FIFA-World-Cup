@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>⚽ 个人主页</title>
+</head>
+<body>
+    <div class="nk-container">
+        <header th:replace="index::header"></header>
+
+        <div class="main">
+            <div class="container">
+                <div class="profile-page">
+                    <div class="profile-header">
+                        <div class="profile-avatar-wrapper">
+                            <img data-type="avatar-male" th:src="${user.headerUrl != null && user.headerUrl != '' ? user.headerUrl : 'https://img.icons8.com/color/96/user-male-circle.png'}" 
+                                 class="profile-avatar"
+                                 data-avatar="true" th:data-username="${user.username}">
+                            <div class="profile-edit-btn" onclick="goToSettings()">📷</div>
+                        </div>
+                        <div class="profile-info">
+                            <h1 class="profile-username" th:text="${user.username}">用户名</h1>
+                            <p class="profile-email" th:text="${user.email}">邮箱</p>
+                            <div class="profile-stats">
+                                <div class="stat-item">
+                                    <span class="stat-value" th:text="${postCount}">0</span>
+                                    <span class="stat-label">帖子</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" th:text="${likeCount}">0</span>
+                                    <span class="stat-label">获赞</span>
+                                </div>
+                                <div class="stat-item">
+                                    <span class="stat-value" th:text="${commentCount}">0</span>
+                                    <span class="stat-label">评论</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-tabs">
+                        <div class="tab-item active" onclick="switchTab('posts')">📝 我的帖子</div>
+                        <div class="tab-item" onclick="switchTab('likes')">👍 我的点赞</div>
+                    </div>
+
+                    <div class="profile-content">
+                        <div id="tab-posts" class="tab-content active">
+                            <ul class="post-list" th:if="${posts != null && posts.size() > 0}">
+                                <li class="post-card" th:each="post : ${posts}" th:onclick="|goToPost(${post.id})|">
+                                    <div class="post-card-header">
+                                        <div class="post-card-main">
+                                            <div class="post-card-top">
+                                                <span th:if="${post.type == 0}" class="post-category post-category-match">赛事讨论</span>
+                                                <span th:if="${post.type == 1}" class="post-category post-category-star">球星</span>
+                                                <span th:if="${post.type == 2}" class="post-category post-category-tactic">战术分析</span>
+                                                <span th:if="${post.type == 3}" class="post-category post-category-team">球队专区</span>
+                                                <a class="post-title" th:href="@{/discuss/detail/{id}(id=${post.id})}" th:utext="${post.title}">帖子标题</a>
+                                            </div>
+                                            <p class="post-card-excerpt" th:utext="${post.content.length() > 120 ? post.content.substring(0, 120) + '...' : post.content}">内容预览</p>
+                                            <div class="post-card-footer">
+                                                <div>
+                                                    <span class="post-card-time" th:text="${#dates.format(post.createTime,'yyyy-MM-dd HH:mm')}">时间</span>
+                                                </div>
+                                                <div class="post-card-meta">
+                                                    <span class="post-card-meta-item">
+                                                        <i>👍</i>
+                                                        <span class="meta-count" th:text="${post.score}">0</span>
+                                                    </span>
+                                                    <span class="post-card-meta-item">
+                                                        <i>💬</i>
+                                                        <span class="meta-count" th:text="${post.commentCount}">0</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                            <div class="empty-state" th:if="${posts == null || posts.size() == 0}">
+                                <div class="empty-icon">⚽</div>
+                                <p>暂无帖子，快去发布你的足球见解吧！</p>
+                                <a th:href="@{/index}" class="btn-primary">发布帖子</a>
+                            </div>
+                        </div>
+
+                        <div id="tab-likes" class="tab-content">
+                            <div class="empty-state">
+                                <div class="empty-icon">👍</div>
+                                <p>暂无点赞记录</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="index::footer"></footer>
+    </div>
+
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script>
+        function goToPost(postId) {
+            window.location.href = '/bbs/discuss/detail/' + postId;
+        }
+        function goToSettings() {
+            window.location.href = '/bbs/user/settings';
+        }
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-item').forEach(function(item) {
+                item.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(function(content) {
+                content.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+            document.getElementById('tab-' + tabName).classList.add('active');
+        }
+    </script>
+</body>
+</html>

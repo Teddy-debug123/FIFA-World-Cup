@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>⚽ 足球论坛 - 帖子详情</title>
+</head>
+<body>
+    <div class="nk-container">
+        <header th:replace="index.html :: header"></header>
+
+        <div class="main discuss-detail">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card">
+                            <div class="post-header">
+                                <h1 class="post-title" th:utext="${post.title}">帖子标题</h1>
+                                <div class="post-meta">
+                                    <img data-type="avatar-male" th:src="${user.headerUrl != null && user.headerUrl != '' ? user.headerUrl : 'https://img.icons8.com/color/96/user-male-circle.png'}" 
+                                         class="rounded-circle" style="width:35px;height:35px; margin-right:10px;">
+                                    <span th:utext="${user.username}">用户名</span>
+                                    <span>发布于</span>
+                                    <span th:text="${#dates.format(post.createTime,'yyyy-MM-dd HH:mm:ss')}">时间</span>
+                                    <span>阅读</span>
+                                    <span>👍 <span th:text="${post.score}">0</span></span>
+                                    <span>💬 <span th:text="${post.commentCount}">0</span></span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="post-content" th:utext="${post.content}">帖子内容</div>
+                            </div>
+                            <div class="card-footer">
+                                <span class="like-btn" th:onclick="|togglePostLike(this, ${post.id})|">👍 点赞 (<span th:text="${postLikeCount}">0</span>)</span>
+                                <span class="reply-btn" onclick="scrollToComment()">💬 评论</span>
+                                <span class="reply-btn" onclick="sharePost()">🔗 分享</span>
+                                <span th:if="${isAdmin}" class="admin-actions">
+                                    <button class="admin-action-btn" th:onclick="|editPost(${post.id})|">✏️ 编辑</button>
+                                    <button class="admin-action-btn delete-btn" th:onclick="|deletePost(${post.id})|">🗑️ 删除</button>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="comment-form" id="commentForm">
+                            <h5 class="sidebar-title">📝 发表评论</h5>
+                            <form th:action="@{|/comment/add/${post.id}|}" method="post" id="commentSubmitForm">
+                                <textarea name="content" placeholder="写下你的评论..." rows="4" id="commentContent"></textarea>
+                                <input type="hidden" name="entityType" value="1">
+                                <input type="hidden" name="entityId" th:value="${post.id}">
+                                <button type="submit" class="btn btn-primary float-right" onclick="return validateComment()">发表评论</button>
+                            </form>
+                        </div>
+
+                        <div class="section-title">💬 评论列表</div>
+                        <ul class="comments-list">
+                            <li th:each="cvo : ${comments}">
+                                <div class="media">
+                                    <img data-type="avatar-male" th:src="${cvo.user.headerUrl != null && cvo.user.headerUrl != '' ? cvo.user.headerUrl : 'https://img.icons8.com/color/96/user-female-circle.png'}" 
+                                         class="mr-4 rounded-circle" style="width:50px;height:50px;">
+                                    <div class="media-body">
+                                        <h6 th:utext="${cvo.user.username}">用户名</h6>
+                                        <p th:utext="${cvo.comment.content}">评论内容</p>
+                                        <p class="text-muted" th:text="${#dates.format(cvo.comment.createTime,'yyyy-MM-dd HH:mm:ss')}">时间</p>
+                                        <div>
+                                            <span class="like-btn" th:onclick="|toggleCommentLike(this, ${cvo.comment.id})|">👍 <span th:text="${cvo.likeCount}">0</span></span>
+                                            <a href="#" data-toggle="collapse" th:data-target="'#replyBox_' + ${cvo.comment.id}" class="reply-btn" th:onclick="|toggleReplyBox(${cvo.comment.id})|">💬 回复</a>
+                                            <span th:if="${isAdmin}" class="comment-admin-actions">
+                                                <button class="comment-admin-btn" th:onclick="|deleteComment(${cvo.comment.id})|">🗑️ 删除</button>
+                                            </span>
+                                        </div>
+
+                                        <div th:id="'replyBox_' + ${cvo.comment.id}" class="collapse mt-3">
+                                            <ul class="replies-list">
+                                                <li th:each="reply : ${cvo.replies}">
+                                                    <div class="media">
+                                                        <img data-type="avatar-male" th:src="${reply.user.headerUrl != null && reply.user.headerUrl != '' ? reply.user.headerUrl : 'https://img.icons8.com/color/96/user-male-circle.png'}" 
+                                                             class="mr-3 rounded-circle" style="width:35px;height:35px;">
+                                                        <div class="media-body">
+                                                            <span th:utext="${reply.user.username}"></span>
+                                                            <span th:if="${reply.comment.targetId != 0}"> @<span th:utext="${reply.targetUser.username}"></span></span>
+                                                            <p th:utext="${reply.comment.content}"></p>
+                                                            <p class="text-muted" th:text="${#dates.format(reply.comment.createTime,'yyyy-MM-dd HH:mm')}"></p>
+                                                            <span class="like-btn" th:onclick="|toggleReplyLike(this, ${reply.comment.id})|">👍 <span th:text="${reply.likeCount}">0</span></span>
+                                                            <span th:if="${isAdmin}" class="comment-admin-actions">
+                                                                <button class="comment-admin-btn" th:onclick="|deleteComment(${reply.comment.id})|">🗑️ 删除</button>
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                </li>
+                                            </ul>
+
+                                            <form th:action="@{|/comment/add/${post.id}|}" method="post" class="reply-form mt-3" th:id="'replyForm_' + ${cvo.comment.id}">
+                                                <div class="input-group">
+                                                    <input type="text" name="content" th:placeholder="'回复 @' + ${cvo.user.username} + '...'" th:id="'replyContent_' + ${cvo.comment.id}">
+                                                    <input type="hidden" name="entityType" value="2">
+                                                    <input type="hidden" name="entityId" th:value="${cvo.comment.id}">
+                                                    <input type="hidden" name="targetId" th:value="${cvo.user.id}">
+                                                    <button type="submit" class="quick-post-btn quick-post-btn-primary" th:onclick="|validateReply(${cvo.comment.id})|">回复</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="sidebar-box">
+                            <h5 class="sidebar-title">🔥 热门帖子</h5>
+                            <ul class="hot-posts">
+                                <li th:each="item : ${hotPosts}">
+                                    <a th:href="@{/discuss/detail/{id}(id=${item.post.id})}" th:onclick="|goToPost(${item.post.id})|">
+                                        <span th:text="${item.post.title}">帖子标题</span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="index.html :: footer"></footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script>
+        function goToPost(postId) {
+            window.location.href = '/discuss/detail?id=' + postId;
+        }
+
+        function togglePostLike(element, postId) {
+            element.classList.toggle('liked');
+            var countSpan = element.querySelector('span');
+            var count = parseInt(countSpan.textContent);
+            if (element.classList.contains('liked')) {
+                count++;
+            } else {
+                count--;
+            }
+            countSpan.textContent = count;
+            
+            fetch('/discuss/like', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'postId=' + postId + '&like=' + element.classList.contains('liked')
+            }).then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    countSpan.textContent = data.newCount;
+                }
+            }).catch(err => console.error('点赞失败:', err));
+        }
+
+        function toggleCommentLike(element, commentId) {
+            var isLiked = element.classList.contains('liked');
+            element.classList.toggle('liked');
+            var countSpan = element.querySelector('span');
+            var count = parseInt(countSpan.textContent);
+            if (element.classList.contains('liked')) {
+                count++;
+            } else {
+                count--;
+            }
+            countSpan.textContent = count;
+            
+            fetch('/discuss/comment/like', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'commentId=' + commentId + '&like=' + element.classList.contains('liked')
+            }).then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    countSpan.textContent = data.newCount;
+                }
+            }).catch(err => {
+                console.error('点赞失败:', err);
+                element.classList.toggle('liked');
+                countSpan.textContent = element.classList.contains('liked') ? count - 1 : count + 1;
+            });
+        }
+
+        function toggleReplyLike(element, replyId) {
+            var isLiked = element.classList.contains('liked');
+            element.classList.toggle('liked');
+            var countSpan = element.querySelector('span');
+            var count = parseInt(countSpan.textContent);
+            if (element.classList.contains('liked')) {
+                count++;
+            } else {
+                count--;
+            }
+            countSpan.textContent = count;
+            
+            fetch('/discuss/comment/like', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: 'commentId=' + replyId + '&like=' + element.classList.contains('liked')
+            }).then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    countSpan.textContent = data.newCount;
+                }
+            }).catch(err => {
+                console.error('点赞失败:', err);
+                element.classList.toggle('liked');
+                countSpan.textContent = element.classList.contains('liked') ? count - 1 : count + 1;
+            });
+        }
+
+        function scrollToComment() {
+            document.getElementById('commentForm').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(function() {
+                document.getElementById('commentContent').focus();
+            }, 500);
+        }
+
+        function toggleReplyBox(commentId) {
+            var replyBox = document.getElementById('replyBox_' + commentId);
+            $(replyBox).collapse('toggle');
+            if ($(replyBox).hasClass('show')) {
+                setTimeout(function() {
+                    document.getElementById('replyContent_' + commentId).focus();
+                }, 300);
+            }
+        }
+
+        function sharePost() {
+            var postUrl = window.location.href;
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(postUrl).then(function() {
+                    alert('链接已复制到剪贴板！');
+                }).catch(function(err) {
+                    alert('复制失败，请手动复制：' + postUrl);
+                });
+            } else {
+                alert('分享链接：' + postUrl);
+            }
+        }
+
+        function editPost(postId) {
+            var title = prompt('请输入新标题:');
+            if (title === null) return;
+            var content = prompt('请输入新内容:');
+            if (content === null) return;
+            fetch('/bbs/discuss/edit/self/' + postId, {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'title='+encodeURIComponent(title)+'&content='+encodeURIComponent(content)}).then(r=>r.json()).then(d=>{if(d.success){alert('编辑成功!');location.reload();}else{alert(d.message);}}).catch(()=>alert('编辑失败'));
+        }
+
+        function deletePost(postId) {
+            if(!confirm('确定删除?'))return;
+            fetch('/bbs/discuss/del/self/'+postId,{method:'POST'}).then(r=>r.json()).then(d=>{if(d.success){alert('删除成功!');window.location.href='/bbs/index';}else{alert(d.message);}}).catch(()=>alert('删除失败'));
+        }
+
+        function validateComment() {
+            var content = document.getElementById('commentContent').value;
+            if (!content.trim()) {
+                alert('请输入评论内容！');
+                return false;
+            }
+            if (content.length > 500) {
+                alert('评论内容不能超过500个字符！');
+                return false;
+            }
+            return true;
+        }
+
+        function validateReply(commentId) {
+            var content = document.getElementById('replyContent_' + commentId).value;
+            if (!content.trim()) {
+                alert('请输入回复内容！');
+                return false;
+            }
+            if (content.length > 300) {
+                alert('回复内容不能超过300个字符！');
+                return false;
+            }
+            return true;
+        }
+
+        function validateSidePostForm() {
+            var title = document.getElementById('sidePostTitle').value;
+            var content = document.getElementById('sidePostContent').value;
+            
+            if (!title.trim()) {
+                alert('请输入帖子标题！');
+                return false;
+            }
+            if (title.length > 100) {
+                alert('标题不能超过100个字符！');
+                return false;
+            }
+            if (!content.trim()) {
+                alert('请输入帖子内容！');
+                return false;
+            }
+            if (content.length > 5000) {
+                alert('内容不能超过5000个字符！');
+                return false;
+            }
+            return true;
+        }
+    </script>
+</body>
+</html>

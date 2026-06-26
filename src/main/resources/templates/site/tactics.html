@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>📊 战术分析 - 足球论坛</title>
+</head>
+<body>
+    <div class="nk-container">
+        <header th:replace="index.html :: header"></header>
+
+        <div class="main">
+            <div class="container">
+                <div class="page-title">📊 战术分析</div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="section-box tactic-section">
+                            <h5 class="section-title">📋 常见阵型</h5>
+                            <div class="tactic-grid">
+                                <div class="tactic-card">
+                                    <img data-type="formation-433" src="https://img.icons8.com/color/96/strategy-board.png" class="tactic-board" alt="4-3-3" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <div class="formation">4-3-3</div>
+                                    <p><span class="formation-tag formation-offense">进攻型</span>经典进攻阵型，强调边路突破和中路渗透</p>
+                                </div>
+                                <div class="tactic-card">
+                                    <img data-type="formation-4231" src="https://img.icons8.com/color/96/strategy-board.png" class="tactic-board" alt="4-2-3-1" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <div class="formation">4-2-3-1</div>
+                                    <p><span class="formation-tag formation-offense">攻守平衡</span>攻守平衡，适合控球型球队</p>
+                                </div>
+                                <div class="tactic-card">
+                                    <img data-type="formation-352" src="https://img.icons8.com/color/96/strategy-board.png" class="tactic-board" alt="3-5-2" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <div class="formation">3-5-2</div>
+                                    <p><span class="formation-tag formation-offense">中场控制</span>强调中场控制，边翼卫压上助攻</p>
+                                </div>
+                                <div class="tactic-card">
+                                    <img data-type="formation-532" src="https://img.icons8.com/color/96/strategy-board.png" class="tactic-board" alt="5-3-2" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <div class="formation">5-3-2</div>
+                                    <p><span class="formation-tag formation-defense">防守反击</span>防守稳固，适合反击型球队</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-box">
+                            <h5 class="section-title">🔥 战术讨论帖</h5>
+                            <ul class="post-list">
+                                <li class="post-card" onclick="goToPost(3)">
+                                    <div class="post-card-header">
+                                        <img data-type="avatar-male" src="https://img.icons8.com/color/96/user-male-circle.png" class="post-card-avatar">
+                                        <div class="post-card-main">
+                                            <div class="post-card-top">
+                                                <span class="post-category post-category-tactic">战术分析</span>
+                                                <a class="post-title" th:href="@{/discuss/detail/3}">🎯 阿根廷vs法国决赛复盘</a>
+                                            </div>
+                                            <p class="post-card-excerpt">深入分析阿根廷队在决赛中的战术调整...</p>
+                                            <div class="post-card-footer">
+                                                <div>
+                                                    <span class="post-card-author">战术大师</span>
+                                                    <span class="post-card-time">发布于 2024-07-13 14:00</span>
+                                                </div>
+                                                <div class="post-card-meta">
+                                                    <span class="post-card-meta-item like-btn" onclick="event.stopPropagation(); toggleLike(this, 3)">
+                                                        <i>👍</i>
+                                                        <span class="meta-count">67</span>
+                                                    </span>
+                                                    <span class="post-card-meta-item" onclick="event.stopPropagation(); goToPost(3)">
+                                                        <i>💬</i>
+                                                        <span class="meta-count">32</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="sidebar-box">
+                            <h5 class="sidebar-title">🏆 战术大师</h5>
+                            <ul class="tactic-master-list">
+                                <li class="tactic-master-item">
+                                    <img data-type="guardiola" src="https://img.icons8.com/fluency/96/businessman.png" class="coach-avatar" alt="瓜迪奥拉" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="coach-name">瓜迪奥拉</span>
+                                    <span class="coach-title">欧冠冠军</span>
+                                </li>
+                                <li class="tactic-master-item">
+                                    <img data-type="klopp" src="https://img.icons8.com/fluency/96/businessman.png" class="coach-avatar" alt="克洛普" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="coach-name">克洛普</span>
+                                    <span class="coach-title">欧冠冠军</span>
+                                </li>
+                                <li class="tactic-master-item">
+                                    <img data-type="ancelotti" src="https://img.icons8.com/fluency/96/businessman.png" class="coach-avatar" alt="安切洛蒂" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="coach-name">安切洛蒂</span>
+                                    <span class="coach-title">欧冠冠军</span>
+                                </li>
+                                <li class="tactic-master-item">
+                                    <img data-type="scaloni" src="https://img.icons8.com/fluency/96/businessman.png" class="coach-avatar" alt="斯卡洛尼" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="coach-name">斯卡洛尼</span>
+                                    <span class="coach-title">世界杯冠军</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="index.html :: footer"></footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script>
+        function goToPost(postId) {
+            window.location.href = '/bbs/discuss/detail/' + postId;
+        }
+        function toggleLike(element, postId) {
+            var isLiked = element.classList.contains('liked');
+            var countSpan = element.querySelector('.meta-count');
+            var count = parseInt(countSpan.textContent);
+            element.classList.toggle('liked');
+            count += element.classList.contains('liked') ? 1 : -1;
+            countSpan.textContent = count;
+        }
+    </script>
+</body>
+</html>

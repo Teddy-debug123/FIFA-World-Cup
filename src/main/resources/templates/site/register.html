@@ -1,0 +1,720 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>⚽ 足球论坛 - 注册</title>
+    <style>
+        :root {
+            --color-primary: #d6483b;
+            --color-primary-hover: #b83c30;
+            --color-primary-light: rgba(214, 72, 59, 0.1);
+            --color-error: #dc3545;
+            --color-success: #28a745;
+            --color-border: #e9ecef;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 24px;
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        .reg-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #fef7f5 0%, #fff8f6 50%, #fff 100%);
+        }
+
+        .reg-card {
+            background: #fff;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            max-width: 520px;
+            width: 100%;
+            animation: fadeInUp 0.4s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reg-header {
+            background: linear-gradient(135deg, #ffe8e5 0%, #fff0ee 100%);
+            padding: 32px 24px;
+            text-align: center;
+            border-bottom: 1px solid rgba(214, 72, 59, 0.1);
+        }
+
+        .reg-header .logo-icon {
+            font-size: 36px;
+            margin-right: 12px;
+            vertical-align: middle;
+        }
+
+        .reg-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .reg-header p {
+            color: #555;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .reg-body {
+            padding: 32px 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-wrapper input {
+            width: 100%;
+            padding: 14px 16px;
+            padding-right: 44px;
+            border: 1.5px solid var(--color-border);
+            border-radius: var(--radius-sm);
+            font-size: 15px;
+            transition: all 0.2s ease;
+            background: #fff;
+        }
+
+        .input-wrapper input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 3px var(--color-primary-light);
+        }
+
+        .input-wrapper input.is-invalid {
+            border-color: var(--color-error);
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.1);
+        }
+
+        .input-wrapper input.is-valid {
+            border-color: var(--color-success);
+            box-shadow: 0 0 0 3px rgba(40, 167, 69, 0.1);
+        }
+
+        .input-wrapper .input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #999;
+        }
+
+        .input-wrapper input.has-icon {
+            padding-left: 44px;
+        }
+
+        .input-wrapper .toggle-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .input-wrapper .toggle-icon:hover {
+            color: var(--color-primary);
+        }
+
+        .input-wrapper .error-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: var(--color-error);
+        }
+
+        .input-wrapper .success-icon {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            color: var(--color-success);
+        }
+
+        .error-message {
+            font-size: 13px;
+            color: var(--color-error);
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        .error-message svg {
+            margin-right: 4px;
+            font-size: 12px;
+        }
+
+        .success-message {
+            font-size: 13px;
+            color: var(--color-success);
+            margin-top: 6px;
+        }
+
+        .verification-row {
+            display: flex;
+            gap: 12px;
+        }
+
+        .verification-row .input-wrapper {
+            flex: 1;
+        }
+
+        .verification-row .btn-code {
+            white-space: nowrap;
+            padding: 0 20px;
+            font-size: 14px;
+        }
+
+        .btn-code {
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            color: #fff;
+            border-radius: var(--radius-sm);
+            padding: 14px 24px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+        }
+
+        .btn-code:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(214, 72, 59, 0.3);
+        }
+
+        .btn-code:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            background: #ccc;
+        }
+
+        .agreement-group {
+            margin-bottom: 24px;
+        }
+
+        .agreement-group label {
+            display: flex;
+            align-items: flex-start;
+            font-size: 13px;
+            color: #666;
+            cursor: pointer;
+        }
+
+        .agreement-group input[type="checkbox"] {
+            margin-right: 8px;
+            margin-top: 3px;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .agreement-group a {
+            color: var(--color-primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .agreement-group a:hover {
+            text-decoration: underline;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-primary-hover));
+            border: none;
+            color: #fff;
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 16px rgba(214, 72, 59, 0.3);
+        }
+
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 24px rgba(214, 72, 59, 0.4);
+        }
+
+        .btn-submit:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .btn-submit .loading-icon {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 1px solid var(--color-border);
+        }
+
+        .login-link p {
+            font-size: 14px;
+            color: #666;
+            margin: 0;
+        }
+
+        .login-link a {
+            color: var(--color-primary);
+            font-weight: 500;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+            color: var(--color-primary-hover);
+        }
+
+        .strength-bar {
+            display: flex;
+            gap: 4px;
+            margin-top: 8px;
+            height: 4px;
+        }
+
+        .strength-bar span {
+            flex: 1;
+            background: #eee;
+            border-radius: 2px;
+            transition: background 0.3s ease;
+        }
+
+        .strength-bar span.weak { background: #dc3545; }
+        .strength-bar span.medium { background: #ffc107; }
+        .strength-bar span.strong { background: #28a745; }
+
+        .strength-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        @media (max-width: 576px) {
+            .reg-body {
+                padding: 20px 16px;
+            }
+
+            .reg-header {
+                padding: 24px 16px;
+            }
+
+            .verification-row {
+                flex-direction: column;
+            }
+
+            .verification-row .btn-code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="reg-container">
+        <div class="reg-card">
+            <div class="reg-header">
+                <h2><span class="logo-icon">⚽</span>成为球迷</h2>
+                <p>加入足球论坛，与全球球迷一起分享足球激情！</p>
+            </div>
+
+            <div class="reg-body">
+                <form method="post" th:action="@{/register}" id="registerForm" novalidate>
+                    <div class="form-group">
+                        <label class="form-label" for="username">球迷账号</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">👤</span>
+                            <input type="text" id="username" name="username" class="has-icon" 
+                                   placeholder="请输入4-16位字母数字组合" aria-label="球迷账号" required>
+                        </div>
+                        <div id="username-error" class="error-message" style="display: none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span></span>
+                        </div>
+                        <div id="username-success" class="success-message" style="display: none;">✓ 账号可用</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">登录密码</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔒</span>
+                            <input type="password" id="password" name="password" class="has-icon" 
+                                   placeholder="请输入8-20位密码" aria-label="登录密码" required>
+                            <span class="toggle-icon" onclick="togglePassword('password')" title="显示密码">👁️</span>
+                        </div>
+                        <div id="password-error" class="error-message" style="display: none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span></span>
+                        </div>
+                        <div class="strength-bar">
+                            <span id="strength-1"></span>
+                            <span id="strength-2"></span>
+                            <span id="strength-3"></span>
+                        </div>
+                        <div id="strength-text" class="strength-text"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirm-password">确认密码</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">🔑</span>
+                            <input type="password" id="confirm-password" class="has-icon" 
+                                   placeholder="请再次输入密码" aria-label="确认密码" required>
+                            <span class="toggle-icon" onclick="togglePassword('confirm-password')" title="显示密码">👁️</span>
+                        </div>
+                        <div id="confirm-error" class="error-message" style="display: none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span></span>
+                        </div>
+                        <div id="confirm-success" class="success-message" style="display: none;">✓ 两次密码一致</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">邮箱地址</label>
+                        <div class="input-wrapper">
+                            <span class="input-icon">📧</span>
+                            <input type="email" id="email" name="email" class="has-icon" 
+                                   placeholder="请输入您的邮箱" aria-label="邮箱地址" required>
+                        </div>
+                        <div id="email-error" class="error-message" style="display: none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <div class="agreement-group">
+                        <label>
+                            <input type="checkbox" id="agreement" required>
+                            我已阅读并同意 <a href="#" onclick="event.preventDefault()">《用户注册协议》</a> 和 <a href="#" onclick="event.preventDefault()">《隐私政策》</a>
+                        </label>
+                        <div id="agreement-error" class="error-message" style="display: none;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                            <span>请先同意用户协议</span>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" id="submitBtn">
+                        <span>⚽</span>
+                        <span>立即注册</span>
+                    </button>
+                </form>
+
+                <div class="login-link">
+                    <p>已有账号？<a th:href="@{/login}">立即登录</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" crossorigin="anonymous"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" crossorigin="anonymous"></script>
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script>
+        function togglePassword(inputId) {
+            var input = document.getElementById(inputId);
+            var type = input.getAttribute('type');
+            if (type === 'password') {
+                input.setAttribute('type', 'text');
+            } else {
+                input.setAttribute('type', 'password');
+            }
+        }
+
+        function validateUsername() {
+            var username = document.getElementById('username').value;
+            var errorEl = document.getElementById('username-error');
+            var successEl = document.getElementById('username-success');
+            var input = document.getElementById('username');
+
+            input.classList.remove('is-invalid', 'is-valid');
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+
+            if (!username.trim()) {
+                errorEl.querySelector('span').textContent = '请输入账号';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                return false;
+            }
+
+            if (!/^[a-zA-Z0-9]{4,16}$/.test(username)) {
+                errorEl.querySelector('span').textContent = '账号必须是4-16位字母数字组合，不能纯数字';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                return false;
+            }
+
+            if (/^\d+$/.test(username)) {
+                errorEl.querySelector('span').textContent = '账号不能纯数字';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                return false;
+            }
+
+            checkUsernameExists(username);
+            return true;
+        }
+
+        function checkUsernameExists(username) {
+            $.ajax({
+                url: '/user/check-username',
+                type: 'GET',
+                data: { username: username },
+                success: function(data) {
+                    var errorEl = document.getElementById('username-error');
+                    var successEl = document.getElementById('username-success');
+                    var input = document.getElementById('username');
+
+                    if (data.exists) {
+                        errorEl.querySelector('span').textContent = '该账号已存在';
+                        errorEl.style.display = 'flex';
+                        input.classList.add('is-invalid');
+                    } else {
+                        successEl.style.display = 'block';
+                        input.classList.add('is-valid');
+                    }
+                },
+                error: function() {
+                    var successEl = document.getElementById('username-success');
+                    var input = document.getElementById('username');
+                    successEl.style.display = 'block';
+                    input.classList.add('is-valid');
+                }
+            });
+        }
+
+        function validatePassword() {
+            var password = document.getElementById('password').value;
+            var errorEl = document.getElementById('password-error');
+            var input = document.getElementById('password');
+
+            input.classList.remove('is-invalid', 'is-valid');
+            errorEl.style.display = 'none';
+
+            if (!password.trim()) {
+                errorEl.querySelector('span').textContent = '请输入密码';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                updateStrength(0);
+                return false;
+            }
+
+            if (password.length < 8) {
+                errorEl.querySelector('span').textContent = '密码长度不能少于8位';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                updateStrength(0);
+                return false;
+            }
+
+            if (password.length > 20) {
+                errorEl.querySelector('span').textContent = '密码长度不能超过20位';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                updateStrength(0);
+                return false;
+            }
+
+            var hasLetter = /[a-zA-Z]/.test(password);
+            var hasNumber = /\d/.test(password);
+            var hasSpecial = /[^a-zA-Z0-9]/.test(password);
+
+            if (!hasLetter || !hasNumber) {
+                errorEl.querySelector('span').textContent = '密码必须包含大小写字母和数字';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+            } else {
+                input.classList.add('is-valid');
+            }
+
+            updateStrength(password);
+            return true;
+        }
+
+        function updateStrength(password) {
+            var bar1 = document.getElementById('strength-1');
+            var bar2 = document.getElementById('strength-2');
+            var bar3 = document.getElementById('strength-3');
+            var text = document.getElementById('strength-text');
+
+            bar1.className = '';
+            bar2.className = '';
+            bar3.className = '';
+
+            if (!password) {
+                text.textContent = '';
+                return;
+            }
+
+            var score = 0;
+            if (password.length >= 8) score++;
+            if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+            if (/\d/.test(password)) score++;
+            if (/[^a-zA-Z0-9]/.test(password)) score++;
+
+            if (score <= 1) {
+                bar1.className = 'weak';
+                text.textContent = '弱';
+            } else if (score <= 2) {
+                bar1.className = 'weak';
+                bar2.className = 'medium';
+                text.textContent = '中';
+            } else {
+                bar1.className = 'weak';
+                bar2.className = 'medium';
+                bar3.className = 'strong';
+                text.textContent = '强';
+            }
+        }
+
+        function validateConfirmPassword() {
+            var password = document.getElementById('password').value;
+            var confirmPassword = document.getElementById('confirm-password').value;
+            var errorEl = document.getElementById('confirm-error');
+            var successEl = document.getElementById('confirm-success');
+            var input = document.getElementById('confirm-password');
+
+            input.classList.remove('is-invalid', 'is-valid');
+            errorEl.style.display = 'none';
+            successEl.style.display = 'none';
+
+            if (!confirmPassword.trim()) {
+                errorEl.querySelector('span').textContent = '请确认密码';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                errorEl.querySelector('span').textContent = '两次输入的密码不一致';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                return false;
+            }
+
+            successEl.style.display = 'block';
+            input.classList.add('is-valid');
+            return true;
+        }
+
+        function validateEmail() {
+            var email = document.getElementById('email').value;
+            var errorEl = document.getElementById('email-error');
+            var input = document.getElementById('email');
+
+            input.classList.remove('is-invalid', 'is-valid');
+            errorEl.style.display = 'none';
+
+            if (!email.trim()) {
+                errorEl.querySelector('span').textContent = '请输入邮箱';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                return false;
+            }
+
+            var emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                errorEl.querySelector('span').textContent = '请输入有效的邮箱地址';
+                errorEl.style.display = 'flex';
+                input.classList.add('is-invalid');
+                return false;
+            }
+
+            input.classList.add('is-valid');
+            return true;
+        }
+
+        function validateAgreement() {
+            var agreement = document.getElementById('agreement').checked;
+            var errorEl = document.getElementById('agreement-error');
+
+            errorEl.style.display = 'none';
+
+            if (!agreement) {
+                errorEl.style.display = 'flex';
+                return false;
+            }
+
+            return true;
+        }
+
+        document.getElementById('username').addEventListener('blur', validateUsername);
+        document.getElementById('password').addEventListener('input', validatePassword);
+        document.getElementById('confirm-password').addEventListener('input', validateConfirmPassword);
+        document.getElementById('email').addEventListener('blur', validateEmail);
+        document.getElementById('agreement').addEventListener('change', validateAgreement);
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            var isValid = true;
+            isValid = validateUsername() && isValid;
+            isValid = validatePassword() && isValid;
+            isValid = validateConfirmPassword() && isValid;
+            isValid = validateEmail() && isValid;
+            isValid = validateAgreement() && isValid;
+
+            if (!isValid) return;
+
+            var submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="loading-icon">⚽</span><span>注册中...</span>';
+
+            this.submit();
+        });
+    </script>
+</body>
+</html>

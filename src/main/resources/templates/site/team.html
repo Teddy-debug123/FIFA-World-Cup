@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link rel="icon" href="https://img.icons8.com/color/96/soccer-ball.png"/>
+    <link rel="stylesheet" href="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/css/bootstrap.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" th:href="@{/css/global.css}" />
+    <title>⚡ 球队专区 - 足球论坛</title>
+</head>
+<body>
+    <div class="nk-container">
+        <header th:replace="index.html :: header"></header>
+
+        <div class="main">
+            <div class="container">
+                <div class="page-title">⚡ 球队专区</div>
+                
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="section-box team-section">
+                            <h5 class="section-title">🏆 豪门球队</h5>
+                            <div class="team-grid">
+                                <div class="team-card" onclick="goToTeamDetail('barcelona')">
+                                    <img data-type="barcelona" src="https://img.icons8.com/color/96/soccer-ball.png" class="team-badge-large" alt="巴塞罗那" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <h6>巴塞罗那</h6>
+                                    <p><span class="league-tag league-la-liga">西甲</span>西班牙</p>
+                                    <p class="team-trophy">欧冠: <strong>5次</strong> | 联赛: <strong>27次</strong></p>
+                                </div>
+                                <div class="team-card" onclick="goToTeamDetail('real')">
+                                    <img data-type="realmadrid" src="https://img.icons8.com/color/96/soccer-ball.png" class="team-badge-large" alt="皇家马德里" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <h6>皇家马德里</h6>
+                                    <p><span class="league-tag league-la-liga">西甲</span>西班牙</p>
+                                    <p class="team-trophy">欧冠: <strong>14次</strong> | 联赛: <strong>35次</strong></p>
+                                </div>
+                                <div class="team-card" onclick="goToTeamDetail('manutd')">
+                                    <img data-type="manutd" src="https://img.icons8.com/color/96/soccer-ball.png" class="team-badge-large" alt="曼联" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <h6>曼联</h6>
+                                    <p><span class="league-tag league-premier">英超</span>英格兰</p>
+                                    <p class="team-trophy">欧冠: <strong>3次</strong> | 联赛: <strong>20次</strong></p>
+                                </div>
+                                <div class="team-card" onclick="goToTeamDetail('city')">
+                                    <img data-type="mancity" src="https://img.icons8.com/color/96/soccer-ball.png" class="team-badge-large" alt="曼城" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <h6>曼城</h6>
+                                    <p><span class="league-tag league-premier">英超</span>英格兰</p>
+                                    <p class="team-trophy">欧冠: <strong>1次</strong> | 联赛: <strong>7次</strong></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="section-box">
+                            <h5 class="section-title">🔥 球队讨论帖</h5>
+                            <ul class="post-list">
+                                <li class="post-card" onclick="goToPost(2)">
+                                    <div class="post-card-header">
+                                        <img data-type="avatar-male" src="https://img.icons8.com/color/96/user-male-circle.png" class="post-card-avatar">
+                                        <div class="post-card-main">
+                                            <div class="post-card-top">
+                                                <span class="post-category post-category-team">球队专区</span>
+                                                <a class="post-title" th:href="@{/discuss/detail/2}">⚡ C罗加盟沙特联赛后的精彩表现</a>
+                                            </div>
+                                            <p class="post-card-excerpt">C罗在沙特联赛继续保持高效进球率...</p>
+                                            <div class="post-card-footer">
+                                                <div>
+                                                    <span class="post-card-author">铁杆球迷</span>
+                                                    <span class="post-card-time">发布于 2024-07-14 15:20</span>
+                                                </div>
+                                                <div class="post-card-meta">
+                                                    <span class="post-card-meta-item like-btn" onclick="event.stopPropagation(); toggleLike(this, 2)">
+                                                        <i>👍</i>
+                                                        <span class="meta-count">78</span>
+                                                    </span>
+                                                    <span class="post-card-meta-item" onclick="event.stopPropagation(); goToPost(2)">
+                                                        <i>💬</i>
+                                                        <span class="meta-count">15</span>
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="sidebar-box">
+                            <h5 class="sidebar-title">🏅 国家队排名</h5>
+                            <ul class="national-ranking">
+                                <li class="national-ranking-item">
+                                    <span class="rank-badge gold">1</span>
+                                    <img data-type="flag" data-key="AR" src="https://img.icons8.com/color/96/argentina.png" class="ranking-flag-img" alt="阿根廷" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="ranking-team">阿根廷</span>
+                                </li>
+                                <li class="national-ranking-item">
+                                    <span class="rank-badge silver">2</span>
+                                    <img data-type="flag" data-key="FR" src="https://img.icons8.com/color/96/france.png" class="ranking-flag-img" alt="法国" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="ranking-team">法国</span>
+                                </li>
+                                <li class="national-ranking-item">
+                                    <span class="rank-badge bronze">3</span>
+                                    <img data-type="flag" data-key="BR" src="https://img.icons8.com/color/96/brazil.png" class="ranking-flag-img" alt="巴西" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="ranking-team">巴西</span>
+                                </li>
+                                <li class="national-ranking-item">
+                                    <span class="rank-badge normal">4</span>
+                                    <img data-type="flag" data-key="ES" src="https://img.icons8.com/color/96/spain.png" class="ranking-flag-img" alt="西班牙" onerror="window.ImageFallback && window.ImageFallback.repair(this)">
+                                    <span class="ranking-team">西班牙</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer th:replace="index.html :: footer"></footer>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js"></script>
+    <script src="https://cdn.staticfile.org/twitter-bootstrap/4.3.1/js/bootstrap.min.js"></script>
+    <script th:src="@{/js/image-fallback.js?v=20260622b}"></script>
+    <script>
+        function goToPost(postId) {
+            window.location.href = '/bbs/discuss/detail/' + postId;
+        }
+        function goToTeamDetail(team) {
+            alert('球队详情页开发中！');
+        }
+        function toggleLike(element, postId) {
+            var isLiked = element.classList.contains('liked');
+            var countSpan = element.querySelector('.meta-count');
+            var count = parseInt(countSpan.textContent);
+            element.classList.toggle('liked');
+            count += element.classList.contains('liked') ? 1 : -1;
+            countSpan.textContent = count;
+        }
+    </script>
+</body>
+</html>

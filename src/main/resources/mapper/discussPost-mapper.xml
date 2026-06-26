@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.javaee.bbs.dao.DiscussPostMapper">
+
+    <sql id="selectFields">
+        id,user_id,title,content,type,status,is_test,topic_type,create_time,comment_count,score,is_top,is_delete,audit_status,create_ip
+    </sql>
+    <sql id="insertFields">
+        user_id,title,content,type,status,is_test,topic_type,create_time,comment_count,score,is_top,is_delete,audit_status,create_ip
+    </sql>
+    <select id="selectDiscussPosts" resultType="DiscussPost">
+        select
+        <include refid="selectFields"/>
+        from discuss_post
+        where status != 2
+        and is_test = 0
+        and topic_type = 'football'
+        and is_delete = 0
+        and audit_status = 1
+        <if test="userId != 0">and user_id = #{userId}</if>
+        order by is_top desc, type desc, create_time desc
+        limit #{offset}, #{limit}
+    </select>
+    <select id="selectDiscussPostRows" resultType="int">
+        select count(id)
+        from discuss_post
+        where status != 2
+        and is_test = 0
+        and topic_type = 'football'
+        and is_delete = 0
+        and audit_status = 1
+        <if test="userId != 0">and user_id = #{userId}</if>
+    </select>
+    <insert id="insertDiscussPost" parameterType="DiscussPost">
+        insert into discuss_post (<include refid="insertFields"></include>)
+        values (#{userId},#{title},#{content},#{type},#{status},#{isTest},#{topicType},#{createTime},#{commentCount},#{score},#{isTop},#{isDelete},#{auditStatus},#{createIp})
+    </insert>
+
+    <select id="selectDiscussPostById" resultType="DiscussPost">
+        select <include refid="selectFields"></include>
+        from discuss_post
+        where id = #{id}
+    </select>
+
+    <update id="updateDiscussPost" parameterType="DiscussPost">
+        update discuss_post
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="isTop != null">is_top = #{isTop},</if>
+            <if test="isDelete != null">is_delete = #{isDelete},</if>
+            <if test="auditStatus != null">audit_status = #{auditStatus},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updatePostTop" parameterType="map">
+        update discuss_post
+        set is_top = #{isTop}
+        where id = #{id}
+    </update>
+
+    <update id="updatePostDelete" parameterType="map">
+        update discuss_post
+        set is_delete = #{isDelete}
+        where id = #{id}
+    </update>
+
+    <update id="updatePostAudit" parameterType="map">
+        update discuss_post
+        set audit_status = #{auditStatus}
+        where id = #{id}
+    </update>
+
+    <select id="selectAdminPostList" resultType="DiscussPost">
+        select <include refid="selectFields"></include>
+        from discuss_post
+        where is_test = 0
+        order by is_top desc, create_time desc
+        limit #{offset}, #{limit}
+    </select>
+
+    <select id="selectAdminPostRows" resultType="int">
+        select count(id)
+        from discuss_post
+        where is_test = 0
+    </select>
+
+    <select id="selectLatestPosts" resultType="DiscussPost">
+        select <include refid="selectFields"></include>
+        from discuss_post
+        where status != 2
+        and is_test = 0
+        and topic_type = 'football'
+        and is_delete = 0
+        and audit_status = 1
+        order by is_top desc, create_time desc
+        limit 0, #{limit}
+    </select>
+
+    <update id="incrementCommentCount" parameterType="int">
+        update discuss_post
+        set comment_count = comment_count + 1
+        where id = #{id}
+    </update>
+
+    <update id="incrementScore" parameterType="int">
+        update discuss_post
+        set score = score + 1
+        where id = #{id}
+    </update>
+
+    <update id="decrementScore" parameterType="int">
+        update discuss_post
+        set score = score - 1
+        where id = #{id}
+    </update>
+
+</mapper>
